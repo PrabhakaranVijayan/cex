@@ -1,0 +1,209 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+  
+}
+
+model Users {
+  id String @id 
+  username String @unique
+  email String @unique
+  password String
+  created_at DateTime @default(now())
+  order Orders[]
+  account Accounts?
+}
+
+model Stocks {
+  id String @id 
+  symbol String @unique
+  company_name String
+  created_at DateTime @default(now())
+  markets Markets[]
+}
+
+model Markets {
+  id String @id 
+  stock_id String
+  symbol String @unique
+  stock_ref Stocks @relation(fields: [stock_id],references: [id])
+  created_at DateTime @default(now())
+  order Orders[]
+  trades Trades[]
+}
+
+model Accounts {
+  id String @id 
+  user_id String @unique
+  user Users @relation(fields: [user_id],references: [id])
+  balance Decimal @default(0)
+  locked_balance Decimal @default(0)
+  created_at DateTime @default(now())
+}
+
+model Orders {
+  id String @id 
+  userid String
+  user_id Users @relation(fields: [userid],references: [id])
+  marketid String
+  market_id Markets @relation(fields: [marketid],references: [id])
+  side Side
+  order_type Type
+  price Decimal
+  quantity Int
+  filled_qty Int
+  status status @default(OPEN)
+  created_at DateTime @default(now())
+  buy_order Trades[] @relation("buyorder")
+  sell_order Trades[] @relation("sellorder")
+}
+
+model Trades {
+  id String @id 
+  market_id String
+  market Markets @relation(fields: [market_id], references: [id])
+  buy_order_id String
+  buyorder Orders @relation("buyorder",fields: [buy_order_id],references: [id])
+  sell_order_id String
+  sellorder Orders @relation("sellorder",fields: [sell_order_id],references: [id])
+  price Decimal
+  quantity Int
+  executed_at DateTime @default(now())
+}
+
+enum  Side {
+  BUY
+  SELL
+  
+}
+
+enum Type {
+ MARKET
+ LIMIT
+}
+
+enum status {
+  OPEN
+  FILLED
+  PARTIAL
+  CANCELLED
+}
+
+// model USERS {
+//   id String @id
+//   email String
+//   password_hash String
+//   mobile String
+//   created_at DateTime @default(now())
+//   last_login DateTime
+//   country String
+//   wallet WALLETS[]
+//   orders ORDERS[]
+//   deposits DEPOSITS[]
+//   withdrawals WITHDRAWALS[]
+
+// }
+
+// model WALLETS {
+//   id String @id
+//   user_id String
+//   user USERS @relation(fields: [user_id],references: [id])
+//   available Decimal
+//   locked Decimal
+//   updated_at DateTime
+
+// }
+
+// model MARKETS {
+//   id String @id
+//   symbol String
+//   base_asset String
+//   quote_asset String
+//   tick_size Decimal
+//   lot_size Decimal
+//   min_qty Decimal
+//   max_qty Decimal
+//   market_fee Decimal
+//   taker_fee Decimal
+//   price_precision Int
+//   qty_precision Int
+//   orders ORDERS[]
+//   trades TRADES[]
+
+// }
+
+// model ORDERS {
+//   id String @id
+//   user_id String
+//   user USERS @relation(fields: [user_id],references: [id])
+//   market_id String
+//   marketid MARKETS @relation(fields: [market_id],references: [id])
+//   client_orderid String
+//   side String
+//   type String
+//   status String
+//   price Decimal
+//   stop_price Decimal
+//   quantity Decimal
+//   fill_qty Decimal
+//   remaining_qty Decimal
+//   fee_charged Decimal
+//   created_at DateTime
+//   updated_at DateTime
+//   expires_at DateTime
+//   seller TRADES[]
+
+
+
+// }
+
+// model TRADES {
+//   id String @id
+//   price Decimal
+//   qty Decimal
+//   market_id String
+//   market MARKETS @relation(fields: [market_id],references: [id])
+//   seller_order_id String
+//   sellerid ORDERS @relation(fields: [seller_order_id],references: [id])
+//   buyer_order_id String
+//   buyerid ORDERS @relation(fields: [buyer_order_id], references: [id])
+//   sel_userid String
+//   selleruserid ORDERS @relation(fields: [sel_userid],references: [user_id])
+//   buy_userid String
+//   buyeruserid ORDERS @relation(fields: [buy_userid],references: [user_id])
+
+// }
+
+// model DEPOSITS {
+//   id String @id
+//   userid String
+//   user_id USERS @relation(fields: [userid],references: [id])
+//   asset String
+//   amount Decimal
+//   fee Decimal
+//   created_at DateTime
+//   confirmed_at DateTime
+
+// }
+
+// model WITHDRAWALS {
+//   id String @id
+//   userid String
+//   user_id USERS @relation(fields: [userid], references: [id])
+//   asset String
+//   amount Decimal
+//   fee Decimal
+//   created_at DateTime
+//   confirmed_at DateTime
+// }
+
