@@ -22,6 +22,7 @@ model Users {
   created_at DateTime @default(now())
   order Orders[]
   account Accounts?
+  holding holdings[]
 }
 
 model Stocks {
@@ -29,18 +30,20 @@ model Stocks {
   symbol String @unique
   company_name String
   created_at DateTime @default(now())
-  markets Markets[]
+  trade Trades[]
+  order Orders[]
+  holding holdings[]
 }
 
-model Markets {
-  id String @id 
-  stock_id String
-  symbol String @unique
-  stock_ref Stocks @relation(fields: [stock_id],references: [id])
-  created_at DateTime @default(now())
-  order Orders[]
-  trades Trades[]
-}
+// model Markets {
+//   id String @id 
+//   stock_symbol String
+//   currency String @unique
+//   stock_ref Stocks @relation(fields: [stock_symbol],references: [symbol])
+//   created_at DateTime @default(now())
+  
+  
+// }
 
 model Accounts {
   id String @id 
@@ -55,8 +58,8 @@ model Orders {
   id String @id 
   userid String
   user_id Users @relation(fields: [userid],references: [id])
-  marketid String
-  market_id Markets @relation(fields: [marketid],references: [id])
+  stockid String
+  market_id Stocks @relation(fields: [stockid],references: [symbol])
   side Side
   order_type Type
   price Decimal
@@ -70,8 +73,8 @@ model Orders {
 
 model Trades {
   id String @id 
-  market_id String
-  market Markets @relation(fields: [market_id], references: [id])
+  stock_id String
+  market Stocks @relation(fields: [stock_id], references: [symbol])
   buy_order_id String
   buyorder Orders @relation("buyorder",fields: [buy_order_id],references: [id])
   sell_order_id String
@@ -79,6 +82,17 @@ model Trades {
   price Decimal
   quantity Int
   executed_at DateTime @default(now())
+}
+
+model holdings {
+  id String @id
+  stock_id String
+  user_id String
+  stock Stocks @relation(fields: [stock_id],references: [symbol])
+  user Users @relation(fields: [user_id],references: [id])
+  quantity Decimal @default(0)
+  created_at DateTime @default(now())
+
 }
 
 enum  Side {

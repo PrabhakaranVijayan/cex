@@ -15,7 +15,7 @@ router.get('/bal/:id',async(req,res)=>{
     }
     const checkuser= await prisma.users.findUnique({
         where:{
-            id:userid as string
+            id:userid
         }
     })
     if(!checkuser){
@@ -36,24 +36,88 @@ router.get('/bal/:id',async(req,res)=>{
         console.log(error)
 
     }
-    
 
-  
 
 })
 
 //- update balance
 
 
-router.put('/bal/:id',(req,res)=>{
-    const userid= req.params
+router.post('/bal/dep/:id',async(req,res)=>{
+    const useracc= req.params.id
+    const {amount}= req.body
     try{
+        
+        const userbal= await prisma.accounts.findUnique({
+            where:{
+                user_id:useracc
+            }
+        })
+        if(!userbal){
+            return res.send("user doesn't exist")
+        }
+        if(!amount ||isNaN(Number(amount))||Number(amount)<=0){
+            return res.json({"error":"invalid amount"})
+        }
+        
+        const updated= await prisma.accounts.update({
+            where:{
+                user_id:useracc
+            },
+            data:{balance:{increment:amount}}
+        })
+        return res.send(`your current balance is ${updated.balance}`)
+        
+
 
     }
-    catch{
+    catch(error){
+        console.log(error)
+        return res.send("check update balance api")
+
+    }
+})
+
+//-withdraw balance
+
+router.post('/bal/wd/:id',async(req,res)=>{
+    const useracc= req.params.id
+    const {withdraw}= req.body
+    try{
+        
+        const getmoney= await prisma.accounts.findUnique({
+            where:{
+                user_id:useracc
+            }
+        })
+        if(!getmoney){
+            return res.send("u dont have account to withdraw")
+        }
+        if(!withdraw ||isNaN(Number(withdraw)) || Number(withdraw)<0){
+            return res.json({"error":"invalid amount"})
+        }
+        let balance= getmoney.balance
+        if(Number(withdraw)>Number(balance)){
+            return res.send("you don't have sufficient funds")
+        }
+        
+        const updated= await prisma.accounts.update({
+            where:{
+                user_id:useracc
+            },
+            data:{balance:{decrement:withdraw}}
+        })
+        return res.send(`your balance is ${updated.balance}`)
+
+
+
+    }
+    catch(error){
+    console.log(error)
+    return res.send("check withdraw api")
 
     }
 })
 
 export default router
-https://github.com/PrabhakaranVijayan/cex.git
+

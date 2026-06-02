@@ -8,6 +8,8 @@ import auth from './routes/auth.js'
 import home from './services/home.js'
 import bal from './routes/balance.js'
 import routecheck from './middleware/middleware.js'
+
+
 const PORT=process.env.PORT
 
 const app= express();

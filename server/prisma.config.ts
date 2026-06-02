@@ -7,10 +7,11 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    seed:"tsx prisma/stocks.ts"
   },
   datasource: {
-    // url: process.env["DATABASE_URL"],
-    url: env("DATABASE_URL"),
+    url: env("DIRECT_URL"),
+    
 
   },
 });
