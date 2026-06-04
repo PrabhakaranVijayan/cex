@@ -2,6 +2,7 @@ import Router from 'express'
 import prisma from '../db/dblib.js';
 import {symbol, z} from 'zod'
 import { ulid } from 'ulid';
+import { matchingengine } from '../engine/matchingengine.js';
 const router= Router();
 
 let userss="tom"
@@ -14,6 +15,8 @@ let orderschema= z.object({
     
 
 })
+
+
 
 
 
@@ -49,6 +52,18 @@ router.post('/orders/',async(req,res)=>{
 
         }
         
+    
+        matchingengine.addorder({
+            userid:orderinput.userid,
+            symbol:orderinput.stocksymbol,
+            side:orderinput.side,
+            order_type:orderinput.order_type,
+            price:Number(orderinput.price),
+            quantity:orderinput.quantity,
+            createdat: orderinput.created_at
+        })
+        console.log("from books")
+        console.log(matchingengine.books)
         return res.send("order added in ledger")
 
 
