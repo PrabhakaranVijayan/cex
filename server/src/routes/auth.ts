@@ -33,7 +33,8 @@ router.post('/signup',async(req,res)=>{
    
    let chckuser= await prisma.users.findFirst({
     where:{
-        username:name
+        OR:[{username:name},{email:signreq.data.email}],
+            
     }
    })
    if(chckuser){
@@ -86,11 +87,12 @@ router.post('/login',async(req,res)=>{
     const user= await prisma.users.findUnique({
         where:{
             username:loginname
-        }
+        },
     })
     if(!user){
         return res.send("user not found")
     }
+    console.log(user)
     const comparepass= await bcrypt.compare(loginpass,user.password)
     if(!comparepass){
         return res.send("please enter correct password")
@@ -99,7 +101,7 @@ router.post('/login',async(req,res)=>{
     if(!secret){
         return res.send("secret missing")
     }
-    const token = jwt.sign({username:loginname},secret,{expiresIn:'1h'})
+    const token = jwt.sign({userid:user.id},secret,{expiresIn:'1h'})
     console.log(token)
     res.cookie('jwt',token,{httpOnly:true})
     return res.send("logged in successfully")

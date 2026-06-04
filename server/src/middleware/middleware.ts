@@ -1,7 +1,7 @@
 import { NextFunction,Request,Response,Router } from "express";
 import jwt from 'jsonwebtoken'
-
 import prisma from "../db/dblib.js";
+
 const router= Router()
 
  
@@ -18,20 +18,23 @@ const routecheck=async(req:Request,res:Response,next:NextFunction)=>{
             return res.json({"value":"key details is missing"})
         }
         const decoded= jwt.verify(token,secret) as {
-            username:string 
+            userid:string
         }
-        if(!decoded){
-            res.send("invalid token")
-        }
+           
+    
+        
+        //console.log(decoded)
         const user= await prisma.users.findUnique({
             where:{
-                username:decoded.username
+                id:decoded.userid
             }
         })
         if(!user){
             res.send("invalid credentials")
         }
+        console.log('from middleware')
         console.log(user)
+        req.user_id= decoded.userid
         next()
     
     }

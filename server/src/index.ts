@@ -8,7 +8,7 @@ import auth from './routes/auth.js'
 import home from './services/home.js'
 import bal from './routes/balance.js'
 import routecheck from './middleware/middleware.js'
-
+import order from './orders/order.js'
 
 const PORT=process.env.PORT
 
@@ -33,7 +33,7 @@ app.get('/',(req,res)=>{
 })
 
 app.use('/',auth)
-app.use('/user',routecheck,home,bal)
+app.use('/user',routecheck,home,bal,order)
 
 app.listen(PORT,()=>console.log("server connected at",{PORT}))
 

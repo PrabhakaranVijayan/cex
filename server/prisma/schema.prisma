@@ -58,13 +58,13 @@ model Orders {
   id String @id 
   userid String
   user_id Users @relation(fields: [userid],references: [id])
-  stockid String
-  market_id Stocks @relation(fields: [stockid],references: [symbol])
+  stocksymbol String
+  stock_symbol Stocks @relation(fields: [stocksymbol],references: [symbol])
   side Side
   order_type Type
   price Decimal
   quantity Int
-  filled_qty Int
+  filled_qty Int @default(0)
   status status @default(OPEN)
   created_at DateTime @default(now())
   buy_order Trades[] @relation("buyorder")
@@ -74,7 +74,7 @@ model Orders {
 model Trades {
   id String @id 
   stock_id String
-  market Stocks @relation(fields: [stock_id], references: [symbol])
+  stock Stocks @relation(fields: [stock_id], references: [symbol])
   buy_order_id String
   buyorder Orders @relation("buyorder",fields: [buy_order_id],references: [id])
   sell_order_id String

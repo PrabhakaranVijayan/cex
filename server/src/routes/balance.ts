@@ -1,4 +1,4 @@
-import { Router } from "express";
+import e, { Router } from "express";
 
 import prisma from "../db/dblib.js";
 
@@ -117,6 +117,42 @@ router.post('/bal/wd/:id',async(req,res)=>{
     return res.send("check withdraw api")
 
     }
+})
+
+
+//------locked balance
+
+router.post('/bal/lk/:id',async(req,res)=>{
+    const userid= req.params.id
+    const {locked}= req.body
+    try{
+        const getacc= await prisma.accounts.findUnique({
+            where:{
+                user_id:userid
+            }
+        })
+        if(!getacc){
+            return res.send("invalid account")
+        }
+        if(locked>getacc.balance){
+            return res.send("dont have sufficient funds to lock")
+
+        }
+        await prisma.accounts.update({
+            where:{
+                user_id:userid
+            },data:{balance:{decrement:locked},locked_balance:{increment:locked}}
+        })
+
+        return res.send(`your bal is ${getacc.balance} and locked amount is ${getacc.locked_balance}`)
+
+    }
+    catch(error){
+        console.log(error)
+        return res.send("invalid details")
+
+    }
+
 })
 
 export default router
