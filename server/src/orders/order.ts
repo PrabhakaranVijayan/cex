@@ -2,10 +2,11 @@ import Router from 'express'
 import prisma from '../db/dblib.js';
 import {symbol, z} from 'zod'
 import { ulid } from 'ulid';
-import trades, { matchingengine } from '../engine/matchingengine.js';
+import  { matchingengine } from '../engine/matchingengine.js';
+
 const router= Router();
 
-let userss="tom"
+
 let orderschema= z.object({
     symbol:z.string(),
     side:z.enum(["BUY","SELL"]),
@@ -32,6 +33,16 @@ router.post('/orders/',async(req,res)=>{
             console.log(orderreq)
             return res.json({"msg":"enter all the details to proceed a trade"})
         }
+         matchingengine.addorder({
+            userid:req.user_id,
+            symbol:orderreq.data.symbol,
+            side:orderreq.data.side,
+            order_type:orderreq.data.order_type,
+            price:Number(orderreq.data.price),
+            quantity:orderreq.data.quantity,
+            filled_qty:0,
+            createdat: new Date()
+        })
         const orderinput= await prisma.orders.create({
            data: {
             id:ulid(),
@@ -53,19 +64,8 @@ router.post('/orders/',async(req,res)=>{
         }
         
     
-        matchingengine.addorder({
-            userid:orderinput.userid,
-            symbol:orderinput.stocksymbol,
-            side:orderinput.side,
-            order_type:orderinput.order_type,
-            price:Number(orderinput.price),
-            quantity:orderinput.quantity,
-            filled_qty:orderinput.filled_qty,
-            createdat: orderinput.created_at
-        })
+        
         console.log("x")
-        console.log(trades)
-        console.log("xxxxxxxxxxxx")
         
  
         return res.send("order added in ledger")
@@ -77,6 +77,20 @@ router.post('/orders/',async(req,res)=>{
     catch(error){
         console.log(error)
         return res.send("error in your order ")
+
+    }
+})
+
+
+router.get('/orders',async(req,res)=>{
+
+    try{
+        const getorders= await prisma.orders.findMany()
+        return res.send(getorders)
+
+    }
+    catch(error){
+        console.log(error)
 
     }
 })

@@ -1,3 +1,4 @@
+import { symbol } from "zod";
 import { tr } from "zod/locales";
 
 
@@ -59,16 +60,24 @@ class MatchingEngine {
                 
             })
         }
+        console.log(this.books)
+        return this.matching(orderform.symbol,book)
         
-           
+    
 
-        
-       
-        
+    }
+    private matching(symbol:string,book:OrderBook){
+        const results: tradeform[]=[]
+        while(book.buyorders.length>0 && book.sellorders.length>0){
+
+
+          
 
     }
     
    
+}
+
 }
 
 
@@ -76,43 +85,50 @@ class MatchingEngine {
 
 export const matchingengine= new MatchingEngine()
 
-function matching(){
-    let results: tradeform[]=[]
- let orderlist= matchingengine.books
-  for (const order of orderlist.values()){
-    let i=0,j=0;
-    let sellingorders=order.sellorders
-    let buyingorders=order.buyorders
-       while(j<sellingorders.length && i<buyingorders.length){
-          if(!buyingorders[i]?.price || !sellingorders[j]?.price){
-            return;
-          }
+// function matching(){
+//     let results: tradeform[]=[]
+//  let orderlist= matchingengine.books
+//   for (const order of orderlist.values()){
+//     let i=0,j=0;
+//     let sellingorders=order.sellorders
+//     let buyingorders=order.buyorders
+//        while(j<sellingorders.length && i<buyingorders.length){
+//           if(!buyingorders[i]?.price || !sellingorders[j]?.price){
+//             return;
+//           }
         
-         if((buyingorders[i]?.price)<(sellingorders[j]?.price)){
-            let tradingqty: number= Math.min(buyingorders[i].quantity,sellingorders[j].quantity)
-            buyingorders[i].filled_qty=tradingqty
-            sellingorders[j].quantity-=tradingqty
-            return results.push({
-                symbol:buyingorders[i].symbol,
-                buyerid:buyingorders[i].userid,
-                sellerid:sellingorders[j].userid,
-                qty:tradingqty,
-                price:tradingqty*buyingorders[i].price,
-                createdat:new Date().toString()
+//          if((buyingorders[i]!.price)>=(sellingorders[j]!.price)){
+//             let tradingqty: number= Math.min(buyingorders[i]!.quantity,sellingorders[j]!.quantity)
+//             buyingorders[i]!.filled_qty=tradingqty
+//             sellingorders[j]!.quantity-=tradingqty
+            
+            
+//             results.push({
+//                 symbol:buyingorders[i]!.symbol,
+//                 buyerid:buyingorders[i]!.userid,
+//                 sellerid:sellingorders[j]!.userid,
+//                 qty:tradingqty,
+//                 price:tradingqty*buyingorders[i]!.price,
+//                 createdat:new Date().toString()
 
-            })
+//             })
+//             i++;
+//             j++;
 
-         }
+//          }
+//          else{
+//             j++;
+//          }
 
-       }
+//        }
 
-  }
-  return results;
-}
+//   }
+//   return results;
+// }
 
-let trades=matching()
-console.log(trades)
+// let trades=matching()
 
-export default trades
+
+// export default trades
 
 
