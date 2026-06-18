@@ -4,10 +4,10 @@ import { ulid } from "ulid";
 import bcrypt, { compare } from 'bcrypt'
 import jwt  from "jsonwebtoken";
 import prisma from "../db/dblib.js";
+import getuserbal from "../engine/user_bal.js";
 
 const router= Router()
-let userbal;
-let userlockedbal;
+
 
 let users= z.object({
     
@@ -106,13 +106,16 @@ router.post('/login',async(req,res)=>{
     const token = jwt.sign({userid:user.id},secret,{expiresIn:'1h'})
     console.log(token)
     res.cookie('jwt',token,{httpOnly:true})
-    const useraccdetails= await prisma.accounts.findUnique({
-        where:{
-            id:req.user_id
-        }
-    })
-     userbal=useraccdetails?.balance
-     userlockedbal= useraccdetails?.locked_balance
+    // const useraccdetails= await prisma.accounts.findUnique({
+    //     where:{
+    //         id:req.user_id
+    //     }
+    // })
+    // getuserbal({
+    //     account_bal:Number(useraccdetails!.balance),
+    //     locked:Number(useraccdetails!.locked_balance)
+    // })
+    
     return res.send("logged in successfully")
     }
     catch(error) {
@@ -134,6 +137,6 @@ router.get('/logout',(req,res)=>{
 
 })
 
-export default router;userbal;userlockedbal
+export default router;
 
 

@@ -3,6 +3,8 @@ import prisma from '../db/dblib.js';
 import {symbol, z} from 'zod'
 import { ulid } from 'ulid';
 import  { matchingengine } from '../engine/matchingengine.js';
+import getuserbal from '../engine/user_bal.js';
+
 
 const router= Router();
 
@@ -17,6 +19,7 @@ let orderschema= z.object({
 
 })
 
+// let useracc= getuserbal()
 
 
 
@@ -27,23 +30,24 @@ let orderschema= z.object({
 
 router.post('/orders/',async(req,res)=>{
       const orderreq= orderschema.safeParse(req.body)
-      
+      let orderprice= orderreq.data!.price*orderreq.data!.quantity
     try{
         if(!orderreq.success){
             console.log(orderreq)
             return res.json({"msg":"enter all the details to proceed a trade"})
         }
-         matchingengine.addorder({
+        
+             matchingengine.addorder({
             userid:req.user_id,
             symbol:orderreq.data.symbol,
             side:orderreq.data.side,
             order_type:orderreq.data.order_type,
             price:Number(orderreq.data.price),
-            quantity:orderreq.data.quantity,
+            quantity:Number(orderreq.data.quantity),
             filled_qty:0,
             createdat: new Date()
         })
-        const orderinput= await prisma.orders.create({
+        await prisma.orders.create({
            data: {
             id:ulid(),
             userid:req.user_id,
@@ -58,14 +62,11 @@ router.post('/orders/',async(req,res)=>{
                 
            
         })
-        if(!orderinput){
-            return res.send("please send the correct order details")
 
-        }
         
-    
-        
+  
         console.log("x")
+        console.log(matchingengine.results)
         
  
         return res.send("order added in ledger")

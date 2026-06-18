@@ -13,13 +13,17 @@ interface Orderform {
     createdat: Date
 }
 interface tradeform {
-    symbol:string,
+    symbols:string,
     buyerid:string,
     sellerid:string,
     qty:number,
     price:number,
     createdat:string
 
+}
+interface matchingtrade {
+    minstock:number,
+    stocksprice:number
 }
 
 
@@ -32,7 +36,7 @@ class OrderBook {
 
 class MatchingEngine {
     books= new Map<string, OrderBook>();
-    
+     results: tradeform[]=[]
 
     addorder(orderform:Orderform){
         let book = this.books.get(orderform.symbol)
@@ -67,13 +71,37 @@ class MatchingEngine {
 
     }
     private matching(symbol:string,book:OrderBook){
-        const results: tradeform[]=[]
-        while(book.buyorders.length>0 && book.sellorders.length>0){
+        
+        let i=0
+        let j=0
+        while(book.buyorders.length>i && book.sellorders.length>j){
+            if(book.buyorders[i]!.price>=book.sellorders[j]!.price){
+                let minqty= Math.min(book.buyorders[i]!.quantity,book.sellorders[j]!.quantity)
+                book.buyorders[i]!.filled_qty+=minqty
+                book.sellorders[j]!.filled_qty-= minqty
+                this.results.push({
+                    symbols:symbol,
+                    buyerid:book.buyorders[i]!.userid,
+                    sellerid:book.sellorders[j]!.userid,
+                    qty:minqty,
+                    price:minqty*book.buyorders[i]!.price,
+                    createdat:new Date().toISOString()
+
+                })
+                i++;
+                j++;
+
+            }
+            else{
+                j++;
+            }
 
 
-          
+
 
     }
+
+    return this.results;
     
    
 }
